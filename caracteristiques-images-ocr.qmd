@@ -1,5 +1,5 @@
 ---
-title: "Caractéristiques des images pour l'OCR"
+title: "From image to text : vue d'ensemble des méthodes d'OCR"
 subtitle: "De l'image numérique aux modèles vision-langage (VLM)"
 # author: "Prénom Nom"
 # institute: "SSP Lab (Insee)"
