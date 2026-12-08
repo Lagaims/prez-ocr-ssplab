@@ -1,0 +1,603 @@
+---
+title: "Caractéristiques des images pour l'OCR"
+subtitle: "De l'image numérique aux modèles vision-langage (VLM)"
+# author: "Prénom Nom"
+# institute: "SSP Lab (Insee)"
+date: today
+date-format: "DD/MM/YYYY"
+lang: fr
+
+slide-tone: false      # lecture d'écran
+chalkboard: false      # touche B pour activer le tableau blanc
+jump-to-slide: true    # touche G puis numéro de slide
+mouse-wheel: false
+transition: slide
+
+custom-toc: true
+
+format:
+  insee-clair-revealjs:
+    output-file: caracteristiques-images-ocr.html
+    css: css/presentation-ocr.css
+
+revealjs-plugins:
+  - pointer
+  - verticator
+  - multimodal
+---
+
+# Qu'est-ce qu'une image numérique ? {#chapitre_image .backgroundTitre_bleu}
+
+## D'une image à une image numérique {#image_definition .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre}
+
+:::: {.columns}
+
+::: {.column width="100%"}
+
+::: {.footnotesize}
+- **Une image est une fonction [1]**  →  f : Ω ⊂ ℝ² → V ⊂ ℝᶜ
+
+→ à chaque point (x, y) du cadre, une intensité lumineuse sur C canaux (1 en gris, 3 en RGB).
+
+- **Un ordinateur ne stocke qu'un nombre fini de points et de valeurs** : il faut **discrétiser** Ω et V.
+- **Une image numérique est cette fonction discrétisée** : I : {0, …, W−1} × {0, …, H−1} → {0, …, 2ᵇ − 1}ᶜ.
+:::
+
+:::
+
+::::
+
+![](img/ocr/p04_discretisation.png){width="66%" fig-align="center"}
+
+::: {.aRetenir}
+**Deux choix définissent une image numérique** : 
+
+- ① l'**échantillonnage** du support → combien de pixels (W × H); 
+- ② la **quantification** des valeurs → combien de niveaux (b bits par canal).
+:::
+
+::::
+
+## Échantillonner : découper le support en pixels {#image_echantillonner .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+:::: {.columns}
+
+::: {.column width="58%"}
+![](img/ocr/p05_echantillonnage.png){width="88%"}
+:::
+
+::: {.column width="42%"}
+::: {.scriptsize}
+**Une grille de pas Δ** : on découpe l'image en cases carrées de côté Δ.
+
+[Δ = 25,4 / DPI mm]{.formule} 300 DPI → Δ ≈ 0,085 mm
+
+**Un pixel (*picture element*)** —:une case (i, j) de la grille : c'est la plus petite unité de l'image numérique, avec une seule valeur.
+
+**Une mesure par case**
+
+[I[i, j] = 1/Δ² ∬ f dx dy]{.formule}
+
+Le capteur moyenne l'intensité lumineuse sur la case : à moitié noire → gris moyen (≈ 0,5). Cette mesure est, pour le moment, encore un **nombre réel**.
+:::
+:::
+
+::::
+
+::: {.aRetenir}
+**Période p** : longueur du motif qui se répète (un trait + l'espace qui le suit, en mm).
+
+**Lien** : au moins 2 cases par période, donc **Δ ≤ p/2**, soit **DPI ≥ 2 × 25,4 / p** (théorème de Shannon-Nyquist [2]).
+
+**Conséquence** : si Δ > p/2, les traits sont fusionnés ou perdus (accents, « rn » lu « m »). En pratique, viser **3 à 4 px par trait**.
+:::
+
+::::
+
+## Quantifier : découper les valeurs en niveaux {#image_quantifier .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+[La mesure réelle de chaque pixel est arrondie à l'un des **2ᵇ niveaux** (b bits par canal).]{.chapeau}
+
+![](img/ocr/p06_quantif_mesure.png){width="68%" fig-align="center"}
+
+:::: {.columns}
+
+::: {.column width="62%"}
+![](img/ocr/p06_quantif_ligne.png){width="88%"}
+:::
+
+::: {.column width="38%"}
+::: {.aRetenir}
+**Valeurs usuelles de b** : 1 bit (noir et blanc), 8 bits (gris, RGB), 16 bits (archivage).
+
+Fixé à l'acquisition, comme le DPI.
+:::
+:::
+
+::::
+
+::::
+
+## Créer une image numérique : deux hyperparamètres à fixer {#image_hyperparametres .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre}
+
+[Ils sont choisis à l'acquisition (scanner, appareil photo, rasterisation d'un PDF) et déterminent toute l'information disponible ensuite.]{.chapeau}
+
+:::: {.columns}
+
+::: {.column width="49%"}
+::: {.carte}
+[① Le DPI → l'échantillonnage]{.titreCarte}
+
+[Δ = 25,4 / DPI mm]{.formule}
+
+- **Il fixe** : le nombre de pixels W × H
+- **Valeurs usuelles** : 150, 300, 600 DPI
+- **Trop bas** : traits fusionnés ou perdus (Nyquist)
+- **Trop haut** : DPI × 2 → pixels × 4, donc fichiers lourds et calculs longs, sans gain si le modèle réduit l'image
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="49%"}
+::: {.carte}
+[② b → la quantification]{.titreCarte}
+
+[2ᵇ niveaux par canal]{.formule}
+
+- **Il fixe** : la finesse des nuances
+- **Valeurs usuelles** : 1, 8, 16 bits
+- **Trop bas** : nuances perdues (bords, encre pâle)
+- **Trop haut** : poids proportionnel à b, pour des nuances que ni l'œil ni les modèles (entraînés en 8 bits) n'exploitent
+:::
+:::
+
+::::
+
+::: {.aRetenir}
+**Poids brut** ≈ W × H × C × b / 8 octets — ex. A4, 300 DPI, RGB, b = 8 : 2480 × 3508 × 3 ≈ 26 Mo.<br>
+Après l'acquisition, on peut réduire l'un ou l'autre, mais **jamais retrouver l'information perdue**.
+:::
+
+::::
+
+## Le DPI se fixe à l'acquisition de l'image numérique {#image_dpi .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre}
+
+::: {.scriptsize}
+**DPI = pixels / pouces** — *dots per inch*, points par pouce : nombre de pixels utilisés pour représenter un pouce (25,4 mm) du document réel. Il mesure la finesse de l'échantillonnage. Pour une image, on dit aussi PPI. Δ (25,4 / DPI mm) est un hyperparamètre fixé à l'acquisition :
+
+:::: {.columns}
+::: {.column width="32%"}
+::: {.carte}
+**Scanner** — DPI choisi dans le logiciel (150, 300, 600…), plafonné par la résolution optique du scanner.
+:::
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+::: {.carte}
+**PDF** — *Natif* : au choix lors de la rasterisation (pdf → image). *Scanné* : plafonné par le choix du DPI initial.
+:::
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="32%"}
+::: {.carte}
+**Photo** — Dépend des pixels du capteur, de la distance et du cadrage.
+:::
+:::
+::::
+
+**Comment changer le DPI d'une image déjà créée ?**
+
+- **Changer la métadonnée** : seule la taille d'impression déclarée change, aucun pixel n'est modifié.
+- **Rééchantillonner** : réduire perd de l'information ; agrandir ajoute des pixels, pas du détail.
+:::
+
+::: {.tableauDense}
+| | 72 DPI | 150 DPI | 200 DPI | **300 DPI** | 600 DPI |
+|---|:--:|:--:|:--:|:--:|:--:|
+| Pixels | 595 × 842 | 1240 × 1754 | 1654 × 2339 | **2480 × 3508** | 4960 × 7016 |
+| Δ | 0,35 mm | 0,17 mm | 0,13 mm | **0,085 mm** | 0,042 mm |
+| Mpx | 0,5 | 2,2 | 3,9 | **8,7** | 35 |
+
+: Exemples sur une page A4 (210 × 297 mm) · DPI × 2 = pixels × 4 {.striped}
+:::
+
+::::
+
+## Point d'attention : le format d'entrée de l'image {#image_formats .backgroundStandard_bleu}
+
+:::{.enteteAvecTitre}
+Qu'est-ce qu'une image numérique ?
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+::: {.tableauDense}
+| Format | Compression | Usage courant | Pour l'OCR |
+|---|---|---|---|
+| **JPEG** | Avec perte | Appareils photo, web : fichiers légers | Artefacts autour des traits fins |
+| **PNG** | Sans perte | Captures d'écran, graphiques | Bon choix pour scans et captures |
+| **TIFF** [6] | Variable (voir ci-dessous) | Archivage, numérisation ; multipage, 16 bits, DPI fiable | Lire chaque page, vérifier la compression |
+| **PDF natif** | Texte vectoriel | Documents produits par logiciel | Couche texte : extraction directe, sans OCR |
+| **PDF scanné** | Image embarquée | Scans diffusés en multipage | Rasteriser au DPI d'origine du scan |
+| **WebP** | Avec ou sans perte | Images récupérées en ligne (Google, 2010) | Convertir en PNG avant traitement |
+| **HEIC** | Avec perte | Photos d'iPhone depuis 2017 (codec HEVC) | Mal lu par les bibliothèques : convertir en PNG |
+: {.striped}
+:::
+
+::: {.aRetenir}
+**« TIFF » ne garantit pas une image sans perte** : la balise `Compression` peut valoir *aucune* (fidèle mais lourd), *LZW / Deflate* (sans perte, le bon choix), *JPEG* (artefacts) ou *G4* [3] (1 bit : l'image a été binarisée, les gris sont perdus).
+**Pour l'OCR** : lire toutes les pages · vérifier la compression · convertir en 8 bits (gris ou RGB) · le DPI des balises est fiable, car écrit par le scanner.
+:::
+
+::::
+
+# De l'OCR classique aux VLM {#chapitre_modeles .backgroundTitre_vert}
+
+## L'OCR classique : un pipeline en étapes séparées {#ocr_pipeline .backgroundStandard_vert}
+
+:::{.enteteAvecTitre}
+De l'OCR classique aux VLM
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+[Chaque étape a son propre algorithme ou modèle, et sa propre façon d'échouer. Exemple d'outils autour de PyLaia [11], qui reconnaît l'écriture manuscrite ligne par ligne.]{.chapeau}
+
+:::: {.columns}
+
+::: {.column width="19%"}
+::: {.carte}
+[1 · Prétraiter]{.titreCarte}
+
+![](img/ocr/p13_pretraiter.png){height="130px"}
+
+binariser, redresser, débruiter l'image ; lignes ramenées à une hauteur fixe.
+
+*Pillow, OpenCV*
+:::
+:::
+
+::: {.column width="1%"}
+:::
+
+::: {.column width="19%"}
+::: {.carte}
+[2 · Segmenter]{.titreCarte}
+
+![](img/ocr/p13_segmenter.png){height="130px"}
+
+repérer les zones de texte, puis découper chaque ligne.
+
+*Kraken, Doc-UFCN*
+:::
+:::
+
+::: {.column width="1%"}
+:::
+
+::: {.column width="19%"}
+::: {.carte}
+[3 · Reconnaître]{.titreCarte}
+
+![](img/ocr/p13_reconnaitre.png){height="130px"}
+
+un CNN extrait les traits de la ligne, un BiLSTM la lit de gauche à droite, le CTC en tire les caractères.
+
+*PyLaia*
+:::
+:::
+
+::: {.column width="1%"}
+:::
+
+::: {.column width="19%"}
+::: {.carte}
+[4 · Corriger]{.titreCarte}
+
+![](img/ocr/p13_corriger.png){height="130px"}
+
+corriger avec un lexique ou un modèle de langue n-gram, remettre les lignes dans l'ordre.
+
+*KenLM, SRILM*
+:::
+:::
+
+::: {.column width="1%"}
+:::
+
+::: {.column width="19%"}
+::: {.carte}
+[5 · Restituer]{.titreCarte}
+
+![](img/ocr/p13_restituer.png){height="130px"}
+
+le texte, avec la position de chaque mot et un score de confiance.
+
+*ALTO, hOCR, PAGE XML*
+:::
+:::
+
+::::
+
+::: {.aRetenir}
+**À retenir** : chaque étape peut échouer séparément ; une ligne mal segmentée ne sera jamais bien lue. Un pipeline complet assemble plusieurs outils, à régler et à évaluer un par un. Les VLM font tout d'un coup.
+:::
+
+::::
+
+## Comment un VLM *analyse* une image {#vlm_vue .backgroundStandard_vert}
+
+:::{.enteteAvecTitre}
+De l'OCR classique aux VLM
+:::
+
+{{< include _animations/vlm_schema.qmd >}}
+
+## Zoom sur l'encodeur visuel : le ViT {#vlm_vit .backgroundStandard_vert}
+
+:::{.enteteAvecTitre}
+De l'OCR classique aux VLM
+:::
+
+{{< include _animations/vit_schema.qmd >}}
+
+## Le DPI vu par le modèle n'est pas celui du fichier {#vlm_dpi_vu .backgroundStandard_vert}
+
+:::{.enteteAvecTitre}
+De l'OCR classique aux VLM
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+[Chaque patch devient un token et l'attention coûte N² : chaque VLM ramène donc la page à ses capacités, de trois façons.]{.chapeau}
+
+:::: {.columns}
+
+::: {.column width="32%"}
+::: {.carte}
+[Actuel]{.etiquette} [Budget de pixels]{.titreCarte}
+
+![](img/ocr/p19_budget.png){height="65px"}
+
+proportions gardées, réduite au-dessus de `max_pixels`. **A4 à 600 DPI → ≈ 360 DPI vus.** Ex. Qwen2-VL, TeleOCR.
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="32%"}
+::: {.carte}
+[Historique]{.etiquette} [Taille fixe]{.titreCarte}
+
+![](img/ocr/p19_taille_fixe.png){height="65px"}
+
+la page entre dans un carré (ex. 336 × 336). **A4 → ≈ 30 à 40 DPI vus : illisible.** Ex. LLaVA-1.5.
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="32%"}
+::: {.carte}
+[Encore courant]{.etiquette} [Tuiles]{.titreCarte}
+
+![](img/ocr/p19_tuiles.png){height="65px"}
+
+grille de tuiles + une vignette. **A4 → ≈ 160 DPI vus**, mais un mot peut être coupé entre deux tuiles. Ex. InternVL.
+:::
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="44%"}
+::: {.footnotesize}
+**Budget de pixels** : DPI vu ≈ √( max_pixels / surface en pouces² ).
+Ex. A4 (≈ 96,7 pouces²), `max_pixels` = 12 845 056 → **≈ 365 DPI** au maximum.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="52%"}
+::: {.tableauDense}
+| DPI fichier | Pixels | DPI vu | Tokens |
+|:--:|---|:--:|--:|
+| 150 | 1240 × 1754 | ≈ 150 | ≈ 2 800 |
+| 300 | 2480 × 3508 | ≈ 300 | ≈ 11 100 |
+| 600 | 4961 × 7016 | ≈ 360 | ≈ 16 300 |
+: {.striped}
+:::
+:::
+
+::::
+
+::: {.aRetenir}
+**Au-delà d'environ 365 DPI, numériser plus finement ne sert à rien.** Avant de comparer des modèles : lire leur `preprocessor_config.json` (`min_pixels`, `max_pixels`, `patch_size`), calculer le DPI vu (ex. Chandra OCR 2 [9] ≈ 190 DPI, TeleOCR [10] ≈ 300 DPI par zone), et vérifier les réglages du serveur, souvent abaissés au déploiement.
+:::
+
+::::
+
+## Quel modèle choisir ? {#panorama_choisir .backgroundStandard_vert}
+
+:::{.enteteAvecTitre}
+De l'OCR classique aux VLM
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+[Ordres de grandeur, à vérifier sur un échantillon de ses propres documents.]{.chapeau}
+
+::: {.tableauDense}
+| | VLM généraliste | OCR classique | Petit VLM d'OCR | Modèle fine-tuné |
+|---|---|---|---|---|
+| **Exemples** | Qwen-VL, InternVL, Gemma ; GPT, Gemini, Mistral | Tesseract, PaddleOCR, docTR, PyLaia | Chandra OCR 2, TeleOCR, PaddleOCR-VL, MinerU2.5 | un modèle existant entraîné sur ses documents |
+| **Taille** | 7 à 200+ Md de paramètres : plusieurs GPU | quelques millions : CPU | 1 à 4 milliards : un GPU | celle du modèle de départ |
+| **Mise en page complexe** | très bonne | faible | très bonne | selon le modèle de départ |
+| **Tableaux** | bonne (Markdown, HTML) | faible, sauf module dédié | très bonne | la meilleure sur ses formats |
+| **Écriture manuscrite** | bonne | faible | variable | la meilleure sur son domaine |
+| **Positions des mots** | rarement | oui, avec confiance | selon le modèle | selon le modèle de départ |
+| **Effort de mise en place** | faible | moyen | moyen | élevé (annotation, entraînement) |
+: {.striped}
+:::
+
+::: {.aRetenir}
+**Deux façons d'utiliser un VLM** : 
+
+*de bout en bout* (la page entière en un appel : simple, mais elle doit tenir dans le budget de pixels) ou 
+
+*découplée* (repérer les zones, puis lire chaque zone recadrée à son DPI d'origine).
+
+**En pratique** : commencer par un petit VLM d'OCR ou un généraliste sur un échantillon ; fine-tuner seulement si les erreurs persistent sur un type de document précis.
+:::
+
+::::
+
+# Cas d'usage {#chapitre_cas_usage .backgroundTitre_violet}
+
+## Quatre cas d'usage {#cas_usage .backgroundStandard_violet}
+
+:::{.enteteAvecTitre}
+Cas d'usage
+:::
+
+::::{.rehausserContenuAvecTitre .compact}
+
+[Quatre types de documents, quatre façons de tirer parti de ce que l'on sait de l'image.]{.chapeau}
+
+:::: {.columns}
+
+::: {.column width="23.5%"}
+::: {.carte}
+[① Tableaux]{.titreCarte}
+
+- **Documents** : extraits de comptes sociaux numérisés, archives
+- **Format** : TIFF ou PNG ou PDF
+- **Vigilance image** : petits chiffres, traits fins → 3 à 4 px par trait ; TIFF : vérifier la compression (slide 1.6)
+- **Approche** : sortie structurée (Markdown, JSON) et contrôle des totaux
+- **Résultats** : 1 tableau sur 2 extrait parfaitement (comptes sociaux) / 20% pour les tableaux anciens 
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="23.5%"}
+::: {.carte}
+[② Tickets de caisse et carnets]{.titreCarte}
+
+- **Documents** : tickets de caisse et carnets de dépenses numérisés (enquête BdF)
+- **Format** : PNG (sans perte)
+- **Vigilance image** : encre pâlie des tickets, écriture manuscrite ; tickets longs fortement réduits → découper en tuiles
+- **Approche** : JSON (enseigne, date, articles, prix, total) ; somme des articles = total
+- **Résultats** : [à venir]{.aCompleter}
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="23.5%"}
+::: {.carte}
+[③ Bulletins du recensement]{.titreCarte}
+
+- **Documents** : bulletins du RP, toujours la même mise en page
+- **Format** : JPG (avec perte) (RG26)
+- **Vigilance image** : coches légères, réponses manuscrites ; artefacts de compression JPEG autour des traits
+- **Approche** : la forme fixe permet d'utiliser des **masques** : chaque case est localisée par sa position puis analysée (cochée ou non)
+- **Résultats** : [à compléter]{.aCompleter}
+:::
+:::
+
+::: {.column width="2%"}
+:::
+
+::: {.column width="23.5%"}
+::: {.carte}
+[④ Dictées d'élèves (DEPP)]{.titreCarte}
+
+- **Documents** : copies manuscrites de CM2 (3 469 en 2015)
+- **Format** : TIFF 1 bit (noir et blanc pur)
+- **Vigilance image** : sans gris, accents et ponctuation se perdent dans le bruit
+- **Approche** : un VLM lit et code chaque mot (une ou deux étapes) ; plusieurs lectures combinées
+- **Résultats** : kappa 0,83 avec l'expert, contre 0,88 entre deux correcteurs humains
+:::
+:::
+
+::::
+
+::: {.aRetenir}
+**À retenir** : plus on connaît le document (totaux, gabarit fixe, texte attendu), moins on dépend du modèle ; et toute perte à la numérisation (1 bit, JPEG) se paie en erreurs de lecture.
+:::
+
+::::
+
+## Références {#references .unnumbered .backgroundStandard_violet}
+
+::: {.scriptsize}
+[1] R. C. Gonzalez, R. E. Woods, *Digital Image Processing*, 4ᵉ éd., Pearson, 2018.<br>
+[2] C. E. Shannon, « Communication in the Presence of Noise », *Proceedings of the IRE*, 37(1), p. 10–21, 1949.<br>
+[3] UIT-T, Recommandation T.6, *Facsimile coding schemes and coding control functions for Group 4 facsimile apparatus*, 1988.<br>
+[4] A. Dosovitskiy et al., « An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale », *ICLR*, 2021.<br>
+[5] P. Wang et al., « Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution », arXiv:2409.12191, 2024.<br>
+[6] Adobe Systems, *TIFF Revision 6.0*, spécification, 1992.<br>
+[7] H. Liu, C. Li, Q. Wu, Y. J. Lee, « Visual Instruction Tuning », *NeurIPS*, 2023.<br>
+[8] A. Vaswani et al., « Attention Is All You Need », *NeurIPS*, 2017.<br>
+[9] Datalab, *Chandra OCR 2*, code et modèle, github.com/datalab-to/chandra, 2026.<br>
+[10] Cai et al., « NaviDC-OCR: Navigating Document Parsing Across Digital and Camera-Captured Documents » (modèle publié sous le nom TeleOCR), arXiv:2608.12898, 2026.<br>
+[11] S. Tarride et al., « Improving Automatic Text Recognition with Language Models in the PyLaia Open-Source Library », arXiv:2404.18722, 2024.
+:::
+
+## {#pageDeFin data-menu-title="Page finale" .unnumbered .backgroundPageFinale}
+
+:::: {.columns .coordonneesFinales}
+
+::: {.column .gauche .coordonnees width=30%}
+<!-- À compléter : nom, service, e-mail -->
+:::
+
+::: {.column .coordonnees .milieu width=30%}
+:::
+
+::: {.column .coordonnees .droite width=30%}
+:::
+
+::::

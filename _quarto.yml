@@ -1,0 +1,6 @@
+# Projet minimal (pas de site web) : permet de lancer simplement
+# `quarto preview` ou `quarto render` depuis ce dossier.
+project:
+  type: default
+  render:
+    - caracteristiques-images-ocr.qmd

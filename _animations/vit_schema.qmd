@@ -1,0 +1,63 @@
+::::{.rehausserContenuAvecTitre}
+
+```{=html}
+<div class="vl-titre">Le Vision Transformer (ViT) [4] <small>de l'image prétraitée aux vecteurs envoyés au projecteur</small></div>
+
+<div class="vl-flux vt-flux">
+  <div class="vl-boite fragment" data-fragment-index="1">
+    <div class="vl-haut"><div class="n">1</div><h4>Découper en patchs</h4></div>
+    <div class="vl-visuel vt-visuel">
+      <div class="vt-grille"><i></i><i></i><i></i><i></i><i></i><i class="sel"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="vt-legende">P × P px</span>
+    </div>
+    <p>L'image est découpée en carrés de <b>P × P pixels</b>, sans recouvrement</p>
+    <div class="ou">souvent P = 14 ou 16</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="2"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="2">
+    <div class="vl-haut"><div class="n">2</div><h4>Projeter + position</h4></div>
+    <div class="vl-visuel vt-visuel">
+      <div class="vt-bande"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="vl-mini">→</span>
+      <div class="vl-vecteurs"><i style="--h:60%"></i><i style="--h:90%"></i><i style="--h:35%"></i><i style="--h:75%"></i></div>
+      <span class="vt-pos">(2, 3)</span>
+    </div>
+    <p>Les P × P × C valeurs sont mises bout à bout puis <b>projetées en un vecteur</b>, auquel on ajoute sa position (ligne, colonne)</p>
+    <div class="ou">14 × 14 × 3 = 588 nombres → 1 vecteur</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="3"><b></b><b></b></div>
+  <div class="vl-boite ia fragment" data-fragment-index="3">
+    <div class="vl-haut"><div class="n">3</div><h4>Blocs Transformer</h4><span class="vt-fois">× L</span></div>
+    <div class="vl-visuel vt-visuel">
+      <span class="vt-etape att">Attention</span><span class="vl-mini">→</span><span class="vt-etape">MLP</span>
+    </div>
+    <p><b>Attention</b> : chaque patch regarde tous les autres et intègre ceux qui l'aident (mot, ligne). <b>MLP</b> : chaque patch est transformé seul</p>
+    <div class="ou">ex. L = 32 dans Qwen2.5-VL</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="4"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="4">
+    <div class="vl-haut"><div class="n">4</div><h4>N vecteurs</h4></div>
+    <div class="vl-visuel vt-visuel">
+      <div class="vl-vecteurs"><i style="--h:70%"></i><i style="--h:45%"></i><i style="--h:85%"></i><i style="--h:55%"></i><i style="--h:95%"></i><i style="--h:40%"></i><i style="--h:65%"></i></div>
+    </div>
+    <p>Un vecteur par patch, <b>enrichi du contexte</b> de toute l'image</p>
+    <div class="ou">transmis au projecteur (brique 3 du VLM)</div>
+  </div>
+</div>
+
+<div class="vl-bas vt-bas">
+  <div class="vl-modeles fragment" data-fragment-index="5">
+    <div class="t">Lien avec la partie 1 <small>taille d'un patch sur le document</small></div>
+    <div class="vl-puces">
+      <div><b>P × Δ mm</b><span>couverts par un patch</span></div>
+      <div><b>≈ 1,2 mm</b><span>14 px à 300 DPI</span></div>
+      <div><b>3 patchs</b><span>de haut pour un caractère 10 pt</span></div>
+    </div>
+  </div>
+  <div class="vl-legende fragment" data-fragment-index="6">
+    <div class="moins"><b>!</b>Le <strong>nombre de patchs</strong> croît avec les pixels : A4 à 300 DPI → 178 × 250 = <strong>44 500 patchs</strong>. L'attention coûte N² : <strong>DPI × 2 → patchs × 4 → calcul × 16</strong>. D'où le redimensionnement au prétraitement.</div>
+  </div>
+</div>
+```
+
+::::

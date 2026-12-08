@@ -1,0 +1,111 @@
+/**********************CSS PERSONNALISE****************************/
+
+/*.reveal section {
+  border: 5px solid black;
+}*/
+
+.border {
+  border: solid 2px black;
+}
+
+.titreAnimeAvant {
+  margin-top: 200px; 
+  font-size: 2.5em; 
+  font-weight: bold;
+  color: #0F417A;
+}
+
+.titreAnimeApres {
+  color: #0F417A;
+  position: absolute;
+  top: -0.5em;
+  left: 20%;
+  text-align: left;
+  font-weight: bold;
+}
+
+.logoPageFin {
+  width: 200px;
+  height: 200px;
+  bottom: 50px;
+  position: relative;
+}
+
+#imageLogoInseeModal{
+  width: 70%;
+  left: 15%;
+  position: relative;
+}
+
+.width70{
+  width: 70%;
+}
+
+.width65{
+  width: 65%;
+}
+/********** Styles ajoutés pour la présentation OCR **********/
+
+/* Encadré "À retenir" en bas de slide */
+.aRetenir {
+  background-color: #EEF3FA;
+  border-left: 10px solid #0F417A;
+  border-radius: 8px;
+  padding: 18px 28px;
+  margin-top: 20px;
+  font-size: 0.74em;
+}
+.aRetenir strong:first-child { color: #0F417A; }
+
+/* Carte (bloc de texte encadré) */
+.carte {
+  background-color: #F5F6F8;
+  border-radius: 14px;
+  padding: 18px 26px;
+  margin-bottom: 14px;
+  font-size: 0.72em;
+}
+.carte h3, .carte .titreCarte {
+  font-size: 1.15em !important;
+  margin-top: 0 !important;
+  color: #0F417A;
+  font-weight: bold;
+}
+.etiquette {
+  font-family: monospace;
+  font-size: 0.75em;
+  color: #A04A12;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Formules mises en avant */
+.formule {
+  display: block;
+  text-align: center;
+  font-family: monospace;
+  font-size: 1.05em;
+  margin: 12px 0;
+}
+
+/* Tableaux denses */
+.tableauDense table { font-size: 0.62em; }
+.tableauDense table th { background-color: #0F417A; color: white; }
+
+/* Sous-titre de slide */
+.chapeau {
+  display: block;
+  max-width: 78%;
+  color: #555;
+  font-size: 0.8em;
+  margin-bottom: 20px;
+}
+
+/* Variante compacte pour les slides chargées */
+.compact .carte { font-size: 0.62em; padding: 14px 20px; }
+.compact .carte p { margin: 6px 0; }
+.compact .aRetenir { font-size: 0.68em; padding: 12px 24px; margin-top: 12px; }
+.tableauTresDense table { font-size: 0.52em; }
+
+/* Texte à compléter dans les gabarits de cas d'usage */
+.aCompleter { color: #9a9a9a !important; font-style: italic; }

@@ -1,0 +1,68 @@
+::::{.rehausserContenuAvecTitre}
+
+```{=html}
+<div class="vl-titre">Un modèle vision-langage (VLM) <small>de l'image du document au texte, en cinq briques</small></div>
+
+<div class="vl-flux">
+  <div class="vl-boite fragment" data-fragment-index="1">
+    <div class="vl-haut"><div class="n">1</div><h4>Prétraitement</h4></div>
+    <div class="vl-visuel"><div class="vl-papier">Facture<br>n° 2024</div><span class="vl-taille">⤡</span></div>
+    <p>Le fichier devient un tenseur (1, 3, H, W) : converti en RGB, <b>redimensionné</b> aux capacités du modèle, normalisé</p>
+    <div class="ou">fixe le <b>DPI vu</b> par le modèle</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="2"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="2">
+    <div class="vl-haut"><div class="n">2</div><h4>Encodeur visuel</h4></div>
+    <div class="vl-visuel"><div class="vl-patchs"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="vl-mini">→</span><div class="vl-vecteurs"><i style="--h:60%"></i><i style="--h:90%"></i><i style="--h:35%"></i><i style="--h:75%"></i><i style="--h:50%"></i></div></div>
+    <p>Découpe l'image en <b>patchs de 14 × 14 px</b> ; l'attention donne à chacun le contexte du mot et de la ligne</p>
+    <div class="ou">ViT [4] · A4 à 300 DPI ≈ 44 500 patchs</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="3"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="3">
+    <div class="vl-haut"><div class="n">3</div><h4>Projecteur</h4></div>
+    <div class="vl-visuel vl-jetons"><i class="img"></i><i class="img"></i><i class="img"></i><i class="img"></i><i class="img"></i></div>
+    <p>Traduit ces vecteurs dans l'espace des mots du LLM : ils deviennent des <b>tokens visuels</b></p>
+    <div class="ou">couche linéaire ou petit MLP</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="4"><b></b><b></b></div>
+  <div class="vl-boite ia fragment" data-fragment-index="4">
+    <div class="vl-haut"><div class="n">4</div><h4>LLM</h4></div>
+    <div class="vl-visuel vl-jetons"><i class="img"></i><i class="img"></i><i class="img"></i><i class="txt"></i><i class="txt"></i><i class="txt"></i></div>
+    <p>Lit tokens visuels et prompt comme une seule séquence, puis génère sa réponse <b>token par token</b></p>
+    <div class="ou">ex. Qwen2-VL [5], LLaVA [7]</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="5"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="5">
+    <div class="vl-haut"><div class="n">5</div><h4>Sortie</h4></div>
+    <div class="vl-visuel vl-sortie">
+      <div><span>Facture</span></div>
+      <div><span>n°</span></div>
+      <div><span>2024</span></div>
+    </div>
+    <p>Du texte seulement : transcription, Markdown, tableau ou JSON selon la consigne</p>
+    <div class="ou">ni positions ni confiance par défaut</div>
+  </div>
+</div>
+
+<div class="vl-prompt fragment" data-fragment-index="4">
+  <div class="boite"><span class="tige">↑</span><b>Le prompt</b> (texte) : la consigne, ex. « Transcris la page » <i class="txt"></i><i class="txt"></i><i class="txt"></i></div>
+</div>
+
+<div class="vl-bas">
+  <div class="vl-legende fragment" data-fragment-index="6">
+    <div class="moins"><b>!</b>Le même modèle <strong>lit</strong> et <strong>devine</strong> à la fois : si l'image est peu lisible (DPI trop bas, flou), il peut écrire un texte plausible… mais absent de l'image.</div>
+    <div class="cle"><span><i class="img"></i>token visuel</span><span><i class="txt"></i>token de texte (prompt)</span><span class="def">token : l'unité que manipule le LLM, souvent un morceau de mot</span></div>
+  </div>
+  <div class="vl-modeles fragment" data-fragment-index="7">
+    <div class="t">Ce qui compte côté image <small>voir partie 1 et slide 2.4</small></div>
+    <div class="vl-puces">
+      <div><b>DPI vu</b><span>≈ 365 au plus</span></div>
+      <div><b>Pixels / trait</b><span>3 à 4 idéalement</span></div>
+      <div><b>Tokens</b><span>A4 300 DPI ≈ 11 100</span></div>
+    </div>
+    <div class="note">Le DPI vu dépend du prétraitement de chaque modèle, pas seulement du fichier.</div>
+  </div>
+</div>
+```
+
+::::
