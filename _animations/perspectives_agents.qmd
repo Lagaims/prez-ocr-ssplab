@@ -1,0 +1,51 @@
+::::{.rehausserContenuAvecTitre}
+
+```{=html}
+<div class="vl-titre">L'OCR agentique <small>le modèle ne lit plus en une passe : il planifie, choisit ses outils et vérifie</small></div>
+
+<div class="vl-flux vt-flux pa-flux">
+  <div class="vl-boite fragment" data-fragment-index="1">
+    <div class="vl-haut"><div class="n">1</div><h4>Analyser la page</h4></div>
+    <p>Repérer les zones : texte, tableau, cases, manuscrit, tampon</p>
+    <div class="ou">un VLM décrit la mise en page</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="2"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="2">
+    <div class="vl-haut"><div class="n">2</div><h4>Choisir un outil</h4></div>
+    <p><b>Zoomer</b> sur une zone à pleine résolution, OCR classique, masque de cases, extracteur de tableaux…</p>
+    <div class="ou">chaque zone, son meilleur outil</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="3"><b></b><b></b></div>
+  <div class="vl-boite ia fragment" data-fragment-index="3">
+    <div class="vl-haut"><div class="n">3</div><h4>Vérifier</h4></div>
+    <p>Totaux, format attendu (JSON), modalités prévues, accord entre plusieurs lectures</p>
+    <div class="ou">les règles métier deviennent des contrôles</div>
+  </div>
+  <div class="vl-fleche fragment" data-fragment-index="4"><b></b><b></b></div>
+  <div class="vl-boite fragment" data-fragment-index="4">
+    <div class="vl-haut"><div class="n">4</div><h4>Rendre ou relancer</h4></div>
+    <p>Si c'est cohérent, rendre le résultat ; sinon relire autrement ou <b>signaler à un humain</b></p>
+    <div class="ou">un doute explicite plutôt qu'une invention</div>
+  </div>
+</div>
+
+<div class="vl-prompt pa-boucle fragment" data-fragment-index="4">
+  <div class="boite"><span class="tige">↺</span><b>Boucle</b> : tant que la vérification échoue, l'agent revient à l'étape 2 avec un autre outil ou un zoom plus fort</div>
+</div>
+
+<div class="vl-bas vt-bas">
+  <div class="vl-modeles fragment" data-fragment-index="5">
+    <div class="t">Ce que ça change pour l'image <small>lien avec les parties 1 et 2</small></div>
+    <div class="vl-puces">
+      <div><b>Zoom</b><span>contourne la limite du DPI vu</span></div>
+      <div><b>Contrôles</b><span>totaux et gabarits exploités</span></div>
+      <div><b>Coût</b><span>plusieurs appels par page</span></div>
+    </div>
+  </div>
+  <div class="vl-legende fragment" data-fragment-index="6">
+    <div class="moins"><b>!</b>Un agent peut zoomer, relire et vérifier, mais <strong>ne retrouve pas une information perdue à la numérisation</strong> (1 bit, JPEG, DPI trop bas) : la qualité de l'image reste le plafond.</div>
+  </div>
+</div>
+```
+
+::::

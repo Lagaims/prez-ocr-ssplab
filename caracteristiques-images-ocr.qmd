@@ -570,6 +570,16 @@ Cas d'usage
 
 ::::
 
+# Perspectives {#chapitre_perspectives .backgroundTitre_jaune}
+
+## Vers l'OCR agentique {#perspectives .backgroundStandard_jaune}
+
+:::{.enteteAvecTitre}
+Perspectives
+:::
+
+{{< include _animations/perspectives_agents.qmd >}}
+
 ## Références {#references .unnumbered .backgroundStandard_violet}
 
 ::: {.scriptsize}

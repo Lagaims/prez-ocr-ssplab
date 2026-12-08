@@ -117,3 +117,12 @@
   .vt-etape { font-size: 23px; padding: 10px 16px; }
   .vt-legende, .vt-pos { font-size: 19px; }
   .vt-flux .vl-boite p { font-size: 20px; }
+
+/* ---- #perspectives : boucle de l'OCR agentique (réutilise vl- et vt-) ---- */
+  .pa-flux .vl-boite p { font-size: 21px; }
+  .pa-boucle { display: flex; justify-content: center; margin-top: 14px; }
+  .pa-boucle .boite { grid-column: auto; }
+  .reveal .pa-flux .vl-boite { min-height: 205px; padding: 16px 18px; }
+  .reveal .pa-flux .vl-boite p { font-size: 23px; line-height: 1.35; }
+  .reveal .pa-flux .vl-boite .ou { font-size: 18px; }
+  .reveal .pa-boucle .boite { font-size: 21px; }
