@@ -1,0 +1,54 @@
+name: Publier la présentation
+
+# Rend la présentation avec Quarto et la publie sur GitHub Pages à chaque push sur main.
+# Déploiement par artefact : aucune branche gh-pages n'est créée.
+#
+# Prérequis (une seule fois) : Settings → Pages → « Build and deployment »
+# → Source : « GitHub Actions ».
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # publication manuelle depuis l'onglet Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer Pages
+        uses: actions/configure-pages@v5
+
+      - name: Installer Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.11.9" # même version qu'en local
+
+      - name: Rendre la présentation
+        run: quarto render
+
+      - name: Préparer l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: . # .git et .github sont exclus automatiquement
+
+  deployer:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deploiement
+        uses: actions/deploy-pages@v4

@@ -17,9 +17,10 @@ quarto render                  # regénère caracteristiques-images-ocr.html
 - `_animations/` : schémas animés (VLM, ViT)
 - `css/`, `img/`, `js/`, `modulesCompl/`, `_extensions/` : thème INSEE Clair et images
 
-Après modification, regénérer le HTML avant de pousser : c'est lui qui est publié.
+Le HTML est regénéré automatiquement à la publication.
 
 ## Publication (GitHub Pages)
 
-Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
-Le fichier `.nojekyll` est nécessaire pour que le dossier `_extensions/` soit servi.
+À chaque push sur `main`, le workflow `.github/workflows/publish.yml` rend la présentation et la publie sur GitHub Pages, sans branche `gh-pages`.
+
+Une seule fois : Settings → Pages → « Build and deployment » → Source : **GitHub Actions**.
