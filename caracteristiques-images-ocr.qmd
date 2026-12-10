@@ -46,7 +46,6 @@ Qu'est-ce qu'une image numérique ?
 → à chaque point (x, y) du cadre, une intensité lumineuse sur C canaux (1 en gris, 3 en RGB).
 
 - **Un ordinateur ne stocke qu'un nombre fini de points et de valeurs** : il faut **discrétiser** Ω et V.
-- **Une image numérique est cette fonction discrétisée** : I : {0, …, W−1} × {0, …, H−1} → {0, …, 2ᵇ − 1}ᶜ.
 :::
 
 :::
@@ -84,7 +83,7 @@ Qu'est-ce qu'une image numérique ?
 
 [Δ = 25,4 / DPI mm]{.formule} 300 DPI → Δ ≈ 0,085 mm
 
-**Un pixel (*picture element*)** —:une case (i, j) de la grille : c'est la plus petite unité de l'image numérique, avec une seule valeur.
+**Un pixel (*picture element*)** :une case (i, j) de la grille : c'est la plus petite unité de l'image numérique, avec une seule valeur.
 
 **Une mesure par case**
 
@@ -99,7 +98,7 @@ Le capteur moyenne l'intensité lumineuse sur la case : à moitié noire → gri
 ::: {.aRetenir}
 **Période p** : longueur du motif qui se répète (un trait + l'espace qui le suit, en mm).
 
-**Lien** : au moins 2 cases par période, donc **Δ ≤ p/2**, soit **DPI ≥ 2 × 25,4 / p** (théorème de Shannon-Nyquist [2]).
+**Lien** : au moins 2 pixels par période, donc **Δ ≤ p/2**, soit **DPI ≥ 2 × 25,4 / p** (théorème de Shannon-Nyquist [2]).
 
 **Conséquence** : si Δ > p/2, les traits sont fusionnés ou perdus (accents, « rn » lu « m »). En pratique, viser **3 à 4 px par trait**.
 :::
@@ -180,8 +179,7 @@ Qu'est-ce qu'une image numérique ?
 ::::
 
 ::: {.aRetenir}
-**Poids brut** ≈ W × H × C × b / 8 octets — ex. A4, 300 DPI, RGB, b = 8 : 2480 × 3508 × 3 ≈ 26 Mo.<br>
-Après l'acquisition, on peut réduire l'un ou l'autre, mais **jamais retrouver l'information perdue**.
+Après l'acquisition, on peut toujours réduire la résolution ou la profondeur de couleur, mais **les détails de l'image non capturés sont perdus**.
 :::
 
 ::::
@@ -195,26 +193,34 @@ Qu'est-ce qu'une image numérique ?
 ::::{.rehausserContenuAvecTitre}
 
 ::: {.scriptsize}
-**DPI = pixels / pouces** — *dots per inch*, points par pouce : nombre de pixels utilisés pour représenter un pouce (25,4 mm) du document réel. Il mesure la finesse de l'échantillonnage. Pour une image, on dit aussi PPI. Δ (25,4 / DPI mm) est un hyperparamètre fixé à l'acquisition :
+**DPI = pixels / pouces** (*dots per inch*), points par pouce : nombre de pixels utilisés pour représenter un pouce (25,4 mm) du document réel. Il mesure la finesse de l'échantillonnage. Δ (25,4 / DPI mm) est un hyperparamètre fixé à l'acquisition :
 
 :::: {.columns}
 ::: {.column width="32%"}
 ::: {.carte}
-**Scanner** — DPI choisi dans le logiciel (150, 300, 600…), plafonné par la résolution optique du scanner.
+**Scanner** 
+
+DPI choisi dans le logiciel (150, 300, 600…), plafonné par la résolution optique du scanner.
 :::
 :::
 ::: {.column width="2%"}
 :::
 ::: {.column width="32%"}
 ::: {.carte}
-**PDF** — *Natif* : au choix lors de la rasterisation (pdf → image). *Scanné* : plafonné par le choix du DPI initial.
+**PDF** 
+
+*Natif* : au choix lors de la rasterisation (pdf → image). 
+
+*Scanné* : plafonné par le choix du DPI initial.
 :::
 :::
 ::: {.column width="2%"}
 :::
 ::: {.column width="32%"}
 ::: {.carte}
-**Photo** — Dépend des pixels du capteur, de la distance et du cadrage.
+**Photo** 
+
+Dépend des pixels du capteur, de la distance et du cadrage.
 :::
 :::
 ::::
